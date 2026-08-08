@@ -1,1 +1,22 @@
-<router-outlet />
+<div class="min-h-screen bg-slate-100">
+  <aside class="hidden md:flex fixed inset-y-0 left-0 w-56 bg-slate-900 text-slate-100 flex-col">
+    <div class="px-5 py-5 border-b border-slate-800">
+      <h1 class="font-bold text-lg">CRUD Python</h1>
+    </div>
+    <nav class="flex-1 px-3 py-4 space-y-1">
+      <a routerLink="/" routerLinkActive="bg-slate-800 text-white" [routerLinkActiveOptions]="{exact: true}" class="block px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800 hover:text-white">Dashboard</a>
+      <a routerLink="/clientes" routerLinkActive="bg-slate-800 text-white" class="block px-3 py-2 rounded-md text-sm text-slate-300 hover:bg-slate-800 hover:text-white">Clientes</a>
+      <a class="block px-3 py-2 rounded-md text-sm text-slate-600 cursor-not-allowed" aria-disabled="true">Produtos</a>
+    </nav>
+  </aside>
+  <div class="md:hidden bg-slate-900 text-slate-100 px-4 py-3">
+    <h1 class="font-bold">CRUD Python</h1>
+    <nav class="mt-2 flex gap-2">
+      <a routerLink="/" routerLinkActive="bg-slate-800 text-white" [routerLinkActiveOptions]="{exact: true}" class="px-3 py-1.5 rounded-md text-sm text-slate-300 hover:bg-slate-800 hover:text-white">Dashboard</a>
+      <a routerLink="/clientes" routerLinkActive="bg-slate-800 text-white" class="px-3 py-1.5 rounded-md text-sm text-slate-300 hover:bg-slate-800 hover:text-white">Clientes</a>
+    </nav>
+  </div>
+  <main class="p-4 md:p-8 md:ml-56">
+    <router-outlet />
+  </main>
+</div>

@@ -12,6 +12,7 @@ Arquitetura separada: backend Django REST Framework, frontend Angular, infraestr
 | Frontend       | Angular 19, TypeScript, Router, HttpClient, Signals |
 | Banco de dados | MySQL 8.4 (Docker)                                  |
 | Cache          | Redis 7.4 (Docker)                                  |
+| Estilização    | Tailwind CSS                                        |
 
 ## Requisitos
 
@@ -29,7 +30,8 @@ crud-python/
 │   ├── manage.py
 │   ├── requirements.txt
 │   ├── config/          # projeto Django (settings, urls)
-│   └── core/            # app base (endpoint health)
+│   ├── core/            # app base (endpoint health)
+│   └── clients/         # app de clientes (model, serializer, viewset, admin, testes)
 ├── frontend/
 │   └── angular-app/     # aplicação Angular
 ├── docker-compose.yml   # MySQL + Redis
@@ -64,7 +66,7 @@ Verifique que os serviços estão saudáveis:
 docker compose ps
 ```
 
-### 3. Configuração do Django
+### 3. Migrations do Django
 
 ```bash
 cd backend
@@ -100,25 +102,89 @@ ng serve
 
 Aplicação disponível em `http://localhost:4200`.
 
-A página inicial consulta `GET /api/health/` e exibe `{"status": "ok"}`.
+## Model Client
 
-## Endpoint de Health
+```text
+Client
+├── id
+├── name           (obrigatório)
+├── email          (opcional, formato validado quando informado)
+├── phone          (opcional)
+├── document       (opcional)
+├── active         (boolean, padrão true)
+├── created_at     (automático)
+└── updated_at     (automático)
+```
+
+## API de Clientes
+
+Endpoints:
+
+```text
+GET    /api/clients/
+POST   /api/clients/
+GET    /api/clients/:id/
+PUT    /api/clients/:id/
+PATCH  /api/clients/:id/
+DELETE /api/clients/:id/
+```
+
+Exemplos:
 
 ```bash
-curl http://localhost:8000/api/health/
+# Listar clientes
+curl http://localhost:8000/api/clients/
+
+# Criar cliente
+curl -X POST http://localhost:8000/api/clients/ \
+  -H "Content-Type: application/json" \
+  -d '{"name": "João Silva", "email": "joao@email.com", "phone": "99999-9999", "active": true}'
+
+# Buscar por ID
+curl http://localhost:8000/api/clients/1/
+
+# Atualizar (PUT completo)
+curl -X PUT http://localhost:8000/api/clients/1/ \
+  -H "Content-Type: application/json" \
+  -d '{"name": "João Silva", "email": "joao@email.com", "phone": "99999-9999", "active": false}'
+
+# Excluir
+curl -X DELETE http://localhost:8000/api/clients/1/
 ```
 
-Resposta:
+Django Admin em `http://localhost:8000/admin/` — Client registrado com listagem por nome, email, telefone, ativo e data de criação.
 
-```json
-{ "status": "ok" }
+## URLs do Frontend
+
+```text
+/                  Dashboard
+/clientes          Lista de clientes
+/clientes/novo     Formulário de criação
+/clientes/:id      Detalhes do cliente
+/clientes/:id/editar  Formulário de edição
 ```
+
+## Tailwind CSS
+
+- Tailwind CSS v4 instalado via `npm install tailwindcss @tailwindcss/postcss`
+- Configuração: `postcss.config.js` + `@import "tailwindcss";` em `src/styles.css`
+- Classes utilitárias aplicadas diretamente nos templates; sem CSS global desnecessário
+
+## Testes Backend
+
+```bash
+cd backend
+source venv/bin/activate
+python manage.py test clients
+```
+
+Cobrem: criação, listagem, consulta por ID, atualização, exclusão e validação de campos obrigatórios.
 
 ## Fluxo
 
 ```text
 Angular (localhost:4200)
-   │  GET /api/health/
+   │  GET/POST/PUT/PATCH/DELETE /api/clients/
    ▼
 Django + DRF (localhost:8000)
    ├── MySQL (container, porta 3306)
@@ -139,20 +205,11 @@ A URL da API no Angular é configurada em `frontend/angular-app/src/app/environm
 
 - Backend e frontend executam localmente (fora do Docker) nesta etapa, priorizando simplicidade no desenvolvimento.
 - Redis está configurado como cache padrão do Django (`CACHES`), pronto para uso futuro com Celery.
-- `core/` é o app base; apps de negócio (clientes, produtos etc.) serão adicionados em etapas futuras.
-- Containerização do backend/frontend, autenticação, CRUDs e Celery ficam para as próximas etapas.
+- `core/` é o app base; `clients/` contém o domínio de clientes.
+- Autenticação, permissões, paginação avançada, filtros complexos, Docker para backend/frontend e CI/CD ficam para as próximas etapas.
 
 ## Problemas comuns
 
 - **Porta 3306 em uso**: altere `MYSQL_PORT` no `.env` e rode `docker compose up -d` novamente.
 - **First boot do MySQL lento**: o healthcheck demora alguns minutos na primeira inicialização. Aguarde `docker compose ps` mostrar `healthy`.
 - **CORS**: `http://localhost:4200` já está liberado em `CORS_ALLOWED_ORIGINS`.
-  </write_to_file>
-
-<task_progress>
-
-- [x] Re-testar Redis após mudança
-- [x] Criar README.md
-- [ ] Verificação final (git status, .env não versionado, estrutura completa)
-      </task_progress>
-      </｜｜DSML｜｜>
