@@ -1,0 +1,19 @@
+# ===== Python / Django =====
+backend/venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# ===== Node / Angular =====
+frontend/angular-app/node_modules/
+frontend/angular-app/dist/
+.angular/
+
+# ===== Ambiente =====
+.env
+
+# ===== OS / Editor =====
+.DS_Store
+
+prompts
+outputs-ia

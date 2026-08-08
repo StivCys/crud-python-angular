@@ -1,0 +1,11 @@
+<h1>ERP/CRM — Bootstrap</h1>
+
+<p>Frontend Angular conectado ao backend Django.</p>
+
+<h2>Health Check</h2>
+
+@if (error(); as errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+} @else {
+  <p>API status: <strong>{{ status() }}</strong></p>
+}
